@@ -1,6 +1,6 @@
 # DecaTone Documentation Wiki
 
-Welcome to the official **DecaTone v1.2.0** documentation wiki. DecaTone is an open-source private telephone switch and VoIP hardware system designed to revive vintage rotary telephones by replacing their internal electromechanical central-office circuitry with an **ESP32-S3** microcontroller and linking them to a self-hosted cloud switchboard.
+Welcome to the official **DecaTone v1.2.2** documentation wiki. DecaTone is an open-source private telephone switch and VoIP hardware system designed to revive vintage rotary telephones by replacing their internal electromechanical central-office circuitry with an **ESP32-S3** microcontroller and linking them to a self-hosted cloud switchboard.
 
 ---
 
@@ -11,7 +11,7 @@ Welcome to the official **DecaTone v1.2.0** documentation wiki. DecaTone is an o
 2. **[Firmware Flashing and Setup](Firmware-Flashing-and-Setup.md)**
    - Initial flashing via PlatformIO / esptool, captive portal provisioning (`DecaTone-Setup-XXXX`), custom firmware override binary specs, and scheduled OTA updates.
 3. **[Backend and Docker Deployment](Backend-and-Docker-Deployment.md)**
-   - Docker Compose installation (`ghcr.io/tylerhats/decatone:1.2.0`), container immutability, 100% full-program `.tar.gz` backups, custom branding, and Home Assistant MQTT.
+   - Docker Compose installation (`tylerhats/decatone:1.2.2`), container immutability, 100% full-program `.tar.gz` backups, custom branding, and Home Assistant MQTT.
 4. **[Phone Numbering, Routing and Dial Codes](Phone-Numbering-and-Routing.md)**
    - Extension allocation, service lines (`111`, `119`, `300`, `411`, `711`, `069`, `078`, `079`, `0`), speed dial (1–9), in-call commands (`2`, `3+ext`, `8`), and privacy policies.
 5. **[Audio Normalization and Bell Ringer Tuning](Audio-and-Bell-Ringer-Tuning.md)**
@@ -26,6 +26,6 @@ Welcome to the official **DecaTone v1.2.0** documentation wiki. DecaTone is an o
 ## 🚀 Quick Technical Summary
 
 - **Target Microcontroller**: Hosyond ESP32-S3-WROOM-1 (Dual-Core 240MHz Xtensa LX7, 8MB Octal PSRAM, 16MB Flash).
-- **Backend Architecture**: Node.js 20, TypeScript, SQLite3 (WAL mode), WebSocket VoIP switchboard engine.
+- **Backend Architecture**: Node.js 22, TypeScript, SQLite3 (WAL mode), WebSocket VoIP switchboard engine.
 - **Frontend Architecture**: React 18, Vite, Lucide Icons, Pure CSS Design System, WebPhone softphone with 3D rotary visualizer.
-- **Official Docker Images**: `tylerhats/decatone:1.2.0` and `tylerhats/decatone:latest`.
+- **Official Docker Images**: `tylerhats/decatone:1.2.2` and `tylerhats/decatone:latest`.

@@ -35,7 +35,7 @@ volumes:
 
 ### Standardized Docker Image Tags
 DecaTone publishes container images to Docker Hub:
-- **`tylerhats/decatone:1.2.0`** (Versioned Release)
+- **`tylerhats/decatone:1.2.2`** (Versioned Release)
 - **`tylerhats/decatone:latest`** (Stable Tracking)
 
 ### Launching the Service
