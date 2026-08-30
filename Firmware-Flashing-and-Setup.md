@@ -57,5 +57,5 @@ When an unconfigured ESP32-S3 boots up for the first time:
 Administrators can broadcast new firmware updates to all deployed phones without unplugging any hardware:
 1. Compile a new firmware binary in PlatformIO (`pio run`). The output binary is located at `.pio/build/esp32-s3-devkitc-1/firmware.bin`.
 2. Go to **Admin Center &rarr; Firmware OTA Manager** in the DecaTone web interface.
-3. Upload `firmware.bin` and specify the version tag (e.g. `v1.0.0`).
+3. Upload `firmware.bin` and specify the version tag (e.g. `v1.1.0`).
 4. Click **Broadcast OTA Update**. The switchboard will notify all connected phones, which will safely download the binary, verify the cryptographic checksum, write to the secondary flash partition, and reboot automatically.

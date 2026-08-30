@@ -28,4 +28,4 @@ Welcome to the official **DecaTone V1.0** documentation wiki. DecaTone is an ope
 - **Target Microcontroller**: Hosyond ESP32-S3-WROOM-1 (Dual-Core 240MHz Xtensa LX7, 8MB Octal PSRAM, 16MB Flash).
 - **Backend Architecture**: Node.js 20, TypeScript, SQLite3 (WAL mode) with high-performance indexing, WebSocket VoIP switchboard engine.
 - **Frontend Architecture**: React 18, Vite, Lucide Icons, Pure CSS Design System, WebPhone softphone.
-- **Official Docker Image**: [`tylerhats/decatone:latest`](https://hub.docker.com/repository/docker/tylerhats/decatone/general) (also tagged `v1.0.0`).
+- **Official Docker Image**: [`tylerhats/decatone:latest`](https://hub.docker.com/repository/docker/tylerhats/decatone/general) (also tagged `v1.1.0`).
