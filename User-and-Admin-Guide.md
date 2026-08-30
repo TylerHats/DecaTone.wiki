@@ -1,46 +1,73 @@
 # User and Admin Operations Guide
 
-This guide covers daily operation of the DecaTone web portal, managing contacts and friends, voicemail operations, Do Not Disturb scheduling, and administrative fleet management.
+This guide covers daily operation of the DecaTone web portal, multi-phone party line setup, service lines, voicemail management, Do Not Disturb, and administrative fleet management.
 
 ---
 
 ## 1. User Guide
 
-### Dashboard & Web Switchboard
-- View your extension, online hardware status, and hook state.
-- **Interactive Rotary Dial Simulator**: Click or drag the vintage dial on screen to place calls, test numbers, or dial into service lines.
-- **Recent Calls**: Full call history with direction indicators (incoming, outgoing, missed), caller ID, timestamps, and duration.
-- **WebPhone Softphone**: Make and receive VoIP voice calls directly in your browser with DTMF keypad support.
+### Multi-Phone Hardware Support & Party-Line Auto-Join
+- **Multiple Phones per Account**: Pair any number of physical rotary phones to a single extension (e.g. Living Room, Workshop, Bedroom).
+- **Independent Ring Settings**: Enable or disable ringing per device (`ring_enabled`).
+- **Party-Line Auto-Join**: Picking up any telephone on your account while another phone on your account is in a call automatically joins the active conversation as an end-to-end encrypted group call!
 
-### Friends, VIP Status & Distinctive Ringing
-- Add friends by username or telephone extension.
-- **VIP Status**: Mark close contacts as VIPs so their calls will always break through Do Not Disturb quiet hours.
-- **Distinctive Ringing per Friend**: Choose a unique ring cadence per friend so you know who is calling before picking up the handset.
+### Web Switchboard & Softphone
+- **Interactive Rotary Dial**: Place calls by dragging the authentic 3D rotary dial on screen.
+- **WebPhone Softphone**: Built-in browser softphone with acoustic carbon microphone warmth filters, dynamic leveler, and DTMF keypad.
+- **Speed Dial 1–9**: Assign contacts to single rotary digits 1 through 9 for instant speed dialing.
 
-### Voicemail Studio
-- **Listen & Screening**: Listen to voicemails in the browser or dial `0` from the physical phone.
-- **Live Screening Intercept**: Pick up the handset and press `1` while a caller is leaving a voicemail to immediately intercept the call.
-- **Custom Greeting Audio**: Record or upload custom voicemail greetings (WAV/MP3).
+### Vintage Telephony Service Lines
+Pick up any handset and dial these authentic telephone service numbers:
+- **`111`**: Ringback Line Test (hang up, wait 3 seconds, phone rings back to test physical bells).
+- **`119` / `099`**: Acoustic Loopback Echo Test (real-time voice loopback to test microphone and earpiece levels).
+- **`411`**: Speaking Clock (speaks the current local time with classic time pips).
+- **`567` / `300`**: Bell 103 / V.34 Modem Handshake Simulator.
+- **`711`**: National Weather Hotline with automated conditions readout.
+- **`069`**: Automatic Last Number Redial.
+- **`078`**: Read active Do Not Disturb (DND) status aloud.
+- **`079`**: Toggle Do Not Disturb (DND) status on/off.
+- **`0`**: Connect directly to your interactive voicemail inbox.
 
-### Do Not Disturb (DND) Suite
-- **Manual Toggle**: Switch DND on/off from the web portal or by picking up the physical phone and dialing `072` (Enable) or `073` (Disable).
-- **Scheduled Quiet Hours**: Configure automated DND schedules by time range (e.g. 10:00 PM to 7:00 AM) and active days of the week.
-- **Emergency Repeated Call Breakthrough**: When active, if a non-VIP friend calls twice within 3 minutes, their second call breaks through DND and rings the physical bells.
+### In-Call Special Functions
+- **`2`**: Toggle microphone mute / unmute with an in-ear confirmation chirp.
+- **`3 + [Extension]`**: Invite another friend to join the active call into a conference.
+- **`8`**: Place call on hold with melodic comfort chime.
 
-### Oscilloscope Rotary Dial Diagnostics
-- View live **Pulses Per Second (PPS)** governor speed and **Break/Make Ratio %** under **Phone Settings &rarr; Dial Diagnostics**.
-- Ensures vintage mechanical governors are running within optimal Bell System tolerances (9.0 – 11.0 PPS, 55% – 65% break ratio).
+### Voicemail Studio & Handset Playback
+- **Physical Handset**: Dial `0` from idle to hear unread message counts and listen to voicemail recordings directly through the vintage earpiece.
+- **Web Browser Softphone**: Stream voicemails with instant HTML5 audio playback and manage greetings.
+- **Live Voicemail Screening**: Pick up handset and dial `1` while a caller is leaving a message to intercept the live call.
+
+### Do Not Disturb (DND) & Emergency Breakthrough
+- **Flexible Scheduling**: Set quiet hours by time range (e.g. 10:00 PM to 7:00 AM) and active days of the week.
+- **Emergency Repeated Call Breakthrough**: If a friend calls twice within 3 minutes during quiet hours, their second call breaks through DND and rings the physical telephone bells.
+- **VIP Friends**: Designate close friends as VIPs to always bypass quiet hours.
 
 ---
 
 ## 2. Admin Center Guide
 
-Accessed via **Admin Center** in the top navigation bar (for accounts with the `admin` role):
+### 1. System Overview & Metrics
+Live metrics for registered users, active calls, voicemails, paired hardware phones, and storage utilization.
 
-1. **System Overview**: High-level metrics for registered users, active calls, voicemails, paired hardware phones, and storage utilization.
-2. **User Management**: Edit roles, reset passwords, change assigned phone numbers, disable/enable accounts, and manage privacy flags.
-3. **Hardware Fleet Inspector**: Live monitor of all ESP32-S3 devices across your network. Send remote test rings, issue remote reboots, inspect WiFi RSSI signal strength, and unpair devices.
-4. **Firmware OTA Manager**: Upload compiled `firmware.bin` files and broadcast 1-click Over-The-Air updates to your entire fleet.
-5. **Backups & Restore**: Create compressed `.tar.gz` database and upload archives, download backups, or perform safe restorations.
-6. **System Self-Updater**: Check GitHub release channels (`stable`, `beta`, `alpha`) and trigger 1-click in-container updates.
-7. **Settings & Whitelabeling**: Customize the platform title, upload a custom logo, set number assignment modes, and configure Home Assistant MQTT integration.
+### 2. User Management
+Manage user accounts, roles (`admin` / `user`), password resets, assigned extension numbers, and account disable/enable states.
+
+### 3. Hardware Fleet Inspector
+Live monitor of all ESP32-S3 devices across your network. Send remote test rings, issue remote reboots, inspect WiFi RSSI signal strength, and unpair devices.
+
+### 4. Firmware OTA Manager
+Upload custom compiled `firmware.bin` binaries to override official releases, or broadcast OTA update commands to all connected phones across the network.
+
+### 5. Backups & Disaster Recovery
+- **100% Full-Program Backups**: Automated `.tar.gz` bundling of `decatone.db`, custom branding (`logo.png`, `favicon.png`, `navbar_icon.png`), and voicemails/greetings.
+- **Automated Retention**: Configurable backup schedule (hourly, daily, weekly) and automatic pruning of archives beyond the retention limit.
+
+### 6. System Self-Updater
+- **Docker Environment**: Automatically detects Docker containers, preserves container immutability, and routes release channel selection to ESP32-S3 firmware distribution.
+- **Native Host**: Checks GitHub release channels (`stable`, `beta`, `alpha`) and applies 1-click in-place updates.
+
+### 7. Settings, Whitelabeling & SMTP
+- **Branding Assets**: Customize application title, header logo, browser favicon, and top-right navigation icon.
+- **SMTP Outbound Email**: Configure host, port, credentials, and TLS for welcome greetings, password resets, and voicemail email notifications.
+- **Home Assistant MQTT**: Configure broker URL, credentials, and discovery prefix for native Home Assistant entity integration.
