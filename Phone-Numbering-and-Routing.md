@@ -1,63 +1,69 @@
 # Phone Numbering, Routing and Dial Codes
 
-This guide details DecaTone's extension allocation, rotary speed dialing, in-call keypad commands, and special shortcodes.
+This guide covers DecaTone's extension schema, speed dialing, rotary shortcodes, service lines, in-call commands, and privacy/DND policies.
 
 ---
 
-## 1. Extension Schema & Numbering
+## 1. Composite Extension Schema & Allocation
 
-Administrators can configure the telephone number rules under **Admin Center &rarr; Settings**:
-
-- **Extension Length**: Configurable between 3 digits (`100`–`999`), 4 digits (`1000`–`9999`), 5 digits, or 7 digits.
-- **Area Code Policy**: Optional area code support (e.g. `(555) 102`).
-- **Assignment Modes**:
-  - **User Choice**: Users choose their own available number during registration.
-  - **Sequential**: System auto-assigns numbers sequentially.
-  - **Random**: System auto-assigns a random available extension.
+Configure numbering rules in **Admin Center → Settings**:
+- **Extension Length**: Configurable 3 to 7 digits (`phone_number_min_length` / `phone_number_max_length`).
+- **Composite `(area_code, phone_number)` Uniqueness (Migration 15)**: Supports assigning the same extension number across distinct area codes cleanly while blocking same-area duplicates via `idx_users_area_phone`.
+- **Assignment Modes**: User choice on registration, sequential allocation, or random allocation.
+- **Reserved Prefixes**: Service codes (`0`, `00`, `111`, `119`, `300`, `411`, `567`, `611`, `711`, `90x`, `069`, `072`, `073`, `078`, `079`) and emergency numbers (`911`, `112`, `999`) are reserved against extension collisions.
 
 ---
 
-## 2. Rotary Speed Dial (Slots 1–9)
+## 2. Rotary Speed Dial (Slots `1`–`9`)
 
-Users can map single rotary digits **1 through 9** to their favorite contacts under the **Friends & Speed Dial** menu:
-- Lift the handset (dial tone starts).
-- Dial digit `1` (or any slot 1–9).
-- If no additional digits follow within 1.2 seconds, the call is placed immediately.
+Assign favorite contacts to single digits `1` through `9` in **Friends & Speed Dial**:
+- Lift the handset (hear dial tone) and dial a single digit `1`–`9`.
+- After a 1.8-second completion window without further digits, DecaTone places the call automatically (respecting call forwarding targets if set).
 
 ---
 
-## 3. In-Call Dialed Commands
+## 3. Special Dial Codes & Telephony Service Lines
 
-While on an active call, rotary dialed digits perform rapid in-call actions without needing a hook-flash:
-
-| Dialed Digit | Function | Behavior |
+| Dialed Code | Service / Action | Behavior |
 | :--- | :--- | :--- |
-| **`0`** | **Reject Call Waiting** | Rejects a secondary incoming call waiting alert directly to voicemail. |
-| **`1`** | **Accept Call Waiting / Voicemail Intercept** | Accepts a secondary call waiting alert, or intercepts a live caller who is currently leaving a voicemail message. |
-| **`2`** | **Mute / Unmute Microphone** | Toggles your handset microphone on/off with an in-ear confirmation chirp. |
-| **`3 + [Target Extension]`** | **Multi-Party Conference Invite** | Dials and invites a third, fourth, or fifth caller into the existing group conversation (up to 5 concurrent callers). |
-
-> [!NOTE]
-> For multi-party conference calls, only the person dialing `3 + [Extension]` needs to be friends with the invited caller.
+| **`0`** (idle) | **Voicemail Inbox** | Streams chunked `[0x03]` zero-access encrypted voicemails to your handset or WebPhone (`1` replay, `3` next, `7` delete, `9` keep). |
+| **`00`** | **Household Intercom** | Pages and bridges other paired telephones on your own account. |
+| **`0 + [Ext]`** | **Direct Voicemail Memo** | Sends caller directly to `[Ext]`'s voicemail without ringing their bells. |
+| **`069`** | **Last Number Redial** | Redials the most recent inbound caller number from CDR history. |
+| **`072 + [Ext]`** | **Enable Call Forwarding** | Activates unconditional call forwarding to `[Ext]` and speaks confirmation. |
+| **`073`** | **Disable Call Forwarding** | Disables call forwarding on your account and restores local ringing. |
+| **`078`** | **Read DND Status** | Speaks your active Do Not Disturb status aloud. |
+| **`079`** | **Toggle DND** | Toggles manual Do Not Disturb on or off from your rotary dial. |
+| **`111`** | **Bell Ringback Test** | Hang up and wait ~3 seconds; the switchboard rings back your phone's bells. |
+| **`119` / `099`** | **Acoustic Echo Loopback** | Real-time `[0x00]` voice loopback to check mic sensitivity and earpiece volume. |
+| **`411`** | **Speaking Clock** | Speaks current date/time in configured `system_timezone` with classic time pips. |
+| **`567` / `300`** | **Modem Handshake Test** | Plays classic Bell 103 / V.34 modem negotiation tones. |
+| **`611`** | **Line Diagnostics** | Speaks live Wi-Fi RSSI, firmware version (`1.3.0`), bell Hz, rotary PPS & break/make ratio, free heap, and E2EE key status. |
+| **`711`** | **Weather Hotline** | Reads current conditions for configured `weather_location` (or Geo-IP) via Open-Meteo. |
+| **`900`–`909`** | **Home Assistant Triggers** | Triggers configured MQTT rotary automations when HA MQTT is enabled (plays reorder tone if MQTT is off). |
+| **`911` / `112` / `999`** | **Emergency Intercept** | Plays immediate recorded warning that DecaTone cannot connect emergency calls. |
 
 ---
 
-## 4. Special Dial Codes & Control Shortcodes
+## 4. In-Call Rotary Controls & Hook-Flash
 
-| Dialed Code | Function | Description |
+While on an active call:
+
+| Action | Function | Behavior |
 | :--- | :--- | :--- |
-| **`0`** (from idle) | **Voicemail Inbox** | Connects to your personal voicemail inbox. After a 2-second timeout, plays unread messages through the earpiece. |
-| **`072`** | **Enable Do Not Disturb** | Turns on DND from the physical phone. Plays confirmation tone and hangs up. |
-| **`073`** | **Disable Do Not Disturb** | Turns off DND from the physical phone. Restores normal bell ringing. |
-| **`411`** | **Switchboard Info Line** | Plays switchboard system status, time, and your current extension number. |
-| **`999`** | **Echo / Audio Loopback Test** | Records and echoes back your voice after 2 seconds to test microphone and earpiece levels. |
+| **`0`** | **Reject Call Waiting** | Sends a secondary call waiting caller directly to voicemail. |
+| **`1`** | **Accept Waiting / Intercept VM** | Bridges directly to an incoming Call Waiting caller, or intercepts a caller currently leaving a live voicemail (`start_screening`). |
+| **`2`** | **Mute / Unmute Mic** | Toggles microphone mute state (`{ isMuted, muted }`) with confirmation chirp. |
+| **`3 + [Ext]`** | **Conference Invite** | Invites another friend into a `[0x04]` E2EE multi-party conference (up to 5 concurrent participants). |
+| **`8`** | **Park / Unpark Call** | Parks the active call with comfort chimes for the remote peer; dial `8` (or lift/flash another handset on your account) to unpark. |
+| **Hook-Flash (`80ms–500ms`)** | **Waiting / Park Toggle** | Brief cradle tap accepts a waiting call, resumes a parked call, or parks an active call. |
 
 ---
 
 ## 5. Call Privacy & Do Not Disturb (DND)
 
-- **Allow Anyone**: Any user on the switchboard can ring your phone.
-- **Friends Only**: Only accepted friends can ring your physical bell. Unapproved callers route directly to voicemail.
-- **Do Not Disturb (DND)**: All non-VIP calls route directly to voicemail without ringing the bells.
-- **Emergency Repeated Call Breakthrough**: If the same friend calls twice within **3 minutes (180s)** during quiet hours, their second call breaks through DND and rings the physical bell.
-- **VIP Status**: Friends marked as VIP will always bypass DND and quiet hours.
+- **`everyone`**: Any switchboard user can ring your handsets.
+- **`friends_only`**: Only accepted friends ring your handsets; others route straight to voicemail.
+- **`dnd`**: Non-VIP calls route straight to voicemail while dial tone switches to DND warble (`dnd_dial` / `stutter_dnd`).
+- **`closed`**: Rejects inbound calls immediately with a busy signal without routing to voicemail.
+- **Emergency Breakthrough & VIPs**: Scheduled quiet hours support expiring manual overrides (`dnd_override_until`), optional repeated-call breakthrough (calling twice within 3 minutes), and per-friend VIP overrides.

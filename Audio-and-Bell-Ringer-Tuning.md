@@ -1,58 +1,43 @@
 # Audio Normalization, DSP and Bell Ringer Tuning
 
-This guide covers DecaTone's audio processing pipeline, dynamic loudness normalization, vintage acoustic filters, and mechanical bell ringer calibration.
+This guide covers DecaTone's v1.3.0 hardware/browser audio pipeline, 4-slot conference mixing, vintage acoustic modeling, and mechanical bell resonance calibration.
 
 ---
 
-## 1. Real-Time Audio Normalization & Mic AGC
+## 1. Real-Time ESP32-S3 Audio Pipeline (Core 1)
 
-Vintage rotary telephones have fixed acoustic cavities and no external volume control knobs. DecaTone solves this using real-time DSP normalization on the ESP32-S3:
+### A. Continuous 32 kHz → 16 kHz ADC DMA Microphone Capture
+- Handset electret microphones (`MAX4466` powered from `3V3` on `GPIO 1`) are sampled by **ESP-IDF v4.4 continuous ADC DMA** at **32,000 Hz** (satisfying ESP32-S3 `SOC_ADC_SAMPLE_FREQ_THRES_LOW = 20 kHz`) and decimated 2:1 via boxcar averaging `(s0 + s1) >> 1` into jitter-free **16 kHz** PCM (with automatic `analogRead` fallback if DMA initialization fails).
+- **DC Blocker, Noise Gate & Outbound AGC**: Dynamically tracks idle bias (~2048), gates low-level ambient hum, and stabilizes speech amplitude before `[0x01]` AES-256-GCM encryption.
 
-### A. Inbound Dynamic Normalization (Earpiece Side)
-- **Exponential Moving Average (EMA) Energy Tracking**: Measures the perceptual loudness of incoming voice packets from any caller (other rotary phones, browser softphones, or automated TTS service lines).
-- **Target RMS Normalization**: Smoothly scales incoming audio to a reference -18 dBFS telephony baseline.
-- **Soft-Knee Peak Limiter**: Tames sudden loud shouts or coughs to prevent ear discomfort.
-- **Master Volume Scaling**: Multiplies normalized audio by the user's web-configured earpiece volume setting (`0%` to `100%`).
+### B. 4-Slot Inbound Conference Mixer (`MAX_MIX_SLOTS = 4`)
+- Incoming encrypted `[0x01]` (1-to-1) and `[0x04][senderSlot]` (multi-party conference) streams are routed by `pushInboundSlotAudio(slot, pcm, count)` into four independent lock-free SPSC ring buffers.
+- **Per-Slot Dynamic RMS Leveling**: Each talker slot runs an independent -18 dBFS EMA leveler with soft-knee peak limiting before conference summation, so quiet callers aren't drowned out by louder participants.
+- **Real-Time Sidetone & Local Bell Tone Synth**: Mixes adjustable sidetone (`0%–30%`) and 12 crystal-accurate local Bell progress tones (`dial`, `stutter_dial`, `dnd_dial`, `stutter_dnd`, `ringback`, `busy`, `reorder`, `call_waiting`, `beep`, `chirp`, `whisper_dial`, `howler`).
 
-### B. Outbound Microphone AGC (Transmitter Side)
-- **Automatic Gain Control**: Real-time gain expansion and compression standardizes voice levels before transmission over WebSockets.
-- **Ambient Noise Gate**: Attenuates background room noise when the speaker is silent.
-
----
-
-## 2. Acoustic Vintage Profiles
-
-Under **Phone Settings &rarr; Audio DSP Profile**, you can select between three historical acoustic responses:
-
-1. **Vintage POTS (Default)**:
-   - Bandpass filter: 300Hz high-pass / 3400Hz low-pass.
-   - Non-linear soft-saturation curve modeling the harmonic warmth of carbon granule telephone transmitters.
-2. **1930s Early Bell System**:
-   - Bandpass filter: 450Hz high-pass / 2500Hz low-pass.
-   - Narrowband lo-fi compression characteristic of antique candlestick and early desktop bakelite phones (e.g. Western Electric 202/302).
-3. **Modern HD (Linear Wideband)**:
-   - Full 16kHz uncolored linear audio.
+### C. Browser WebPhone `AudioWorklet` Pipeline
+- The browser Softphone (`WebAudioSoftphone`) uses `/audio/playback-worklet.js` for off-main-thread 16 kHz capture, per-slot multi-party conference mixing, chunked `[0x03]` voicemail streaming, and identical carbon-mic warmth DSP profiles (`vintage_pots`, `early_1930s`, `modern_hd`).
 
 ---
 
-## 3. Sidetone Feedback
+## 2. Vintage Acoustic Profiles
 
-In authentic landline telephony, a small portion of the speaker's own voice is fed back into their earpiece so they know the phone is working and don't shout. DecaTone allows users to adjust sidetone levels between `0%` and `30%` (default `10%`).
+Select per handset or web softphone under **Phone Settings → Audio DSP Profile**:
+1. **Vintage POTS (Default)**: 300 Hz – 3400 Hz bandpass with gentle non-linear carbon-granule warmth.
+2. **1930s Early Bell System**: Narrower 450 Hz – 2500 Hz bandpass with stronger antique compression.
+3. **Modern HD**: Full uncolored 16 kHz wideband linear PCM.
 
 ---
 
-## 4. Mechanical Bell Ringer Tuning & Resonance Sweep
+## 3. DRV8871 H-Bridge Bell Tuning & Acoustic Resonance Sweep
 
-### A. Bell Frequency Tuning
-Different telephone bell mechanisms have distinct mechanical resonant frequencies:
-- **Western Electric C4A / 500 series**: 20.0 Hz.
-- **Automatic Electric (AE) straight-line ringers**: 20.0 Hz – 25.0 Hz.
-- **Frequency-selective party-line ringers**: 16.6 Hz, 25.0 Hz, 30.0 Hz, 33.3 Hz, etc.
+### A. Frequency Calibration
+Polarized mechanical ringers resonate sharply at a physical frequency (`16.6 Hz – 50 Hz`, e.g. `20.0 Hz` for Western Electric C4A, `20–25 Hz` for AE, or `16.6 / 25 / 30 / 33.3 Hz` for harmonic ringers).
+- Run **Phone Settings → Resonance Sweep** (`calibration_step` / `calibration_stop`) while holding the handset near the brass gongs to sweep `15 Hz – 35 Hz` via real MAX4466 RMS microphone measurements and lock onto your ringer's acoustic peak.
 
-You can adjust the ringing frequency in `0.1 Hz` increments under **Phone Settings &rarr; Mechanical Resonance Sweep**, or use the interactive sweep tool to test different frequencies (15Hz–30Hz) in real time to find the maximum volume sweet spot for your physical bells.
-
-### B. Customizable Ring Cadences
-- **Traditional North American**: 2.0s On / 4.0s Off (`2000,4000`).
-- **European Double-Ring**: 0.4s On / 0.2s Off / 0.4s On / 2.0s Off (`400,200,400,2000`).
-- **Pulsed Short**: 0.2s On / 0.2s Off / 0.2s On / 0.2s Off / 0.2s On / 2.5s Off.
-- **Custom**: Define any comma-separated millisecond sequence in the web portal (e.g. `1000,1000,1000,3000`).
+### B. Supported Ring Cadences
+- **`traditional`**: Standard North American `2000,4000` (2s ON / 4s OFF).
+- **`double_ring`**: British / European style `800,400,800,4000`.
+- **`short_short_long`**: `400,200,400,200,1200,3600`.
+- **`continuous`**: Steady bell activation during ring interval.
+- **Custom Cadence & Per-Friend Ring Styles**: Define comma-separated millisecond on/off lists globally or per accepted friend (plus VIP status).

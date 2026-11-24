@@ -1,73 +1,39 @@
 # User and Admin Operations Guide
 
-This guide covers daily operation of the DecaTone web portal, multi-phone party line setup, service lines, voicemail management, Do Not Disturb, and administrative fleet management.
+This guide covers daily operation of the DecaTone v1.3.0 web switchboard, E2EE key verification, Recovery Keys, WebPhone & hardware workflows, and administration.
 
 ---
 
 ## 1. User Guide
 
-### Multi-Phone Hardware Support & Party-Line Auto-Join
-- **Multiple Phones per Account**: Pair any number of physical rotary phones to a single extension (e.g. Living Room, Workshop, Bedroom).
-- **Independent Ring Settings**: Enable or disable ringing per device (`ring_enabled`).
-- **Party-Line Auto-Join**: Picking up any telephone on your account while another phone on your account is in a call automatically joins the active conversation as an end-to-end encrypted group call!
+### Authentication, Cookie Sessions & Vault Security
+- **HttpOnly Cookie Auth**: Logins, registrations, and WebSocket connections authenticate automatically via secure `HttpOnly` session cookies—no bearer tokens are ever stored in `localStorage`.
+- **HTTPS Non-Extractable Vault vs. HTTP LAN Warning**: When accessed over HTTPS or `localhost`, your P-256 identity keypair is persisted as non-extractable WebCrypto `CryptoKey` handles in IndexedDB (`decatone_vault_db`). On plain HTTP LAN URLs (where browsers disable `crypto.subtle`), DecaTone activates its `@noble/*` RAM-only crypto fallback and displays an informational HTTP banner reminding you to refresh/unlock or configure HTTPS via `local_ca` / reverse proxy.
 
-### Web Switchboard & Softphone
-- **Interactive Rotary Dial**: Place calls by dragging the authentic 3D rotary dial on screen.
-- **WebPhone Softphone**: Built-in browser softphone with acoustic carbon microphone warmth filters, dynamic leveler, and DTMF keypad.
-- **Speed Dial 1–9**: Assign contacts to single rotary digits 1 through 9 for instant speed dialing.
+### E2EE Verification Badges & Safety Words
+- Every active peer or multi-party WebPhone call displays an E2EE verification badge (`verified`, `legacy_unsigned`, or `mismatch` warning) derived from ECDSA identity signatures (`decatone-e2ee-v1`), together with **2-word ZRTP Safety Words** so callers can confirm zero-MITM key agreement aloud.
 
-### Vintage Telephony Service Lines
-Pick up any handset and dial these authentic telephone service numbers:
-- **`111`**: Ringback Line Test (hang up, wait 3 seconds, phone rings back to test physical bells).
-- **`119` / `099`**: Acoustic Loopback Echo Test (real-time voice loopback to test microphone and earpiece levels).
-- **`411`**: Speaking Clock (speaks the current local time with classic time pips).
-- **`567` / `300`**: Bell 103 / V.34 Modem Handshake Simulator.
-- **`711`**: National Weather Hotline with automated conditions readout.
-- **`069`**: Automatic Last Number Redial.
-- **`078`**: Read active Do Not Disturb (DND) status aloud.
-- **`079`**: Toggle Do Not Disturb (DND) status on/off.
-- **`0`**: Connect directly to your interactive voicemail inbox.
+### Account Recovery Keys (Zero-Access Voicemail)
+- During onboarding (or under **Phone Settings → Voicemail Recovery Key**), generate and back up your **Crockford Base32 Recovery Key**.
+- If you ever reset a forgotten password via email (`/reset-password`), entering your Recovery Key unwraps your existing identity keypair and re-seals it under the new password (`keypairRotated: false`) so all previously recorded ECIES voicemails remain decryptable.
 
-### In-Call Special Functions
-- **`2`**: Toggle microphone mute / unmute with an in-ear confirmation chirp.
-- **`3 + [Extension]`**: Invite another friend to join the active call into a conference.
-- **`8`**: Place call on hold with melodic comfort chime.
-
-### Voicemail Studio & Handset Playback
-- **Physical Handset**: Dial `0` from idle to hear unread message counts and listen to voicemail recordings directly through the vintage earpiece.
-- **Web Browser Softphone**: Stream voicemails with instant HTML5 audio playback and manage greetings.
-- **Live Voicemail Screening**: Pick up handset and dial `1` while a caller is leaving a message to intercept the live call.
-
-### Do Not Disturb (DND) & Emergency Breakthrough
-- **Flexible Scheduling**: Set quiet hours by time range (e.g. 10:00 PM to 7:00 AM) and active days of the week.
-- **Emergency Repeated Call Breakthrough**: If a friend calls twice within 3 minutes during quiet hours, their second call breaks through DND and rings the physical telephone bells.
-- **VIP Friends**: Designate close friends as VIPs to always bypass quiet hours.
+### Interactive Bell 500 Rotary Dial & Monitor Mode
+- **Dial Anywhere**: Drag the authentic counterclockwise Bell 500 rotor to the finger stop, click digits `0`–`9`, or type `0`–`9` on your keyboard.
+- **Global WebPhone & Monitor-Only Tabs (`WEB-MON-*`)**: Background browser tabs monitor incoming ring alerts, mute toggles, and CDRs without registering duplicate audio softphones unless activated.
+- **Decline-to-Voicemail**: Incoming call modals include an instant **Decline to Voicemail** button (`call_decline_to_voicemail`) alongside Answer and Hangup.
+- **Lazy Voicemail Decryption**: Recorded `.enc` voicemails in your inbox are fetched and decrypted strictly on demand when you click **Play**.
 
 ---
 
 ## 2. Admin Center Guide
 
-### 1. System Overview & Metrics
-Live metrics for registered users, active calls, voicemails, paired hardware phones, and storage utilization.
+Open **Admin Center** for complete switchboard management:
 
-### 2. User Management
-Manage user accounts, roles (`admin` / `user`), password resets, assigned extension numbers, and account disable/enable states.
-
-### 3. Hardware Fleet Inspector
-Live monitor of all ESP32-S3 devices across your network. Send remote test rings, issue remote reboots, inspect WiFi RSSI signal strength, and unpair devices.
-
-### 4. Firmware OTA Manager
-Upload custom compiled `firmware.bin` binaries to override official releases, or broadcast OTA update commands to all connected phones across the network.
-
-### 5. Backups & Disaster Recovery
-- **100% Full-Program Backups**: Automated `.tar.gz` bundling of `decatone.db`, custom branding (`logo.png`, `favicon.png`, `navbar_icon.png`), and voicemails/greetings.
-- **Automated Retention**: Configurable backup schedule (hourly, daily, weekly) and automatic pruning of archives beyond the retention limit.
-
-### 6. System Self-Updater
-- **Docker Environment**: Automatically detects Docker containers, preserves container immutability, and routes release channel selection to ESP32-S3 firmware distribution.
-- **Native Host**: Checks GitHub release channels (`stable`, `beta`, `alpha`) and applies 1-click in-place updates.
-
-### 7. Settings, Whitelabeling & SMTP
-- **Branding Assets**: Customize application title, header logo, browser favicon, and top-right navigation icon.
-- **SMTP Outbound Email**: Configure host, port, credentials, and TLS for welcome greetings, password resets, and voicemail email notifications.
-- **Home Assistant MQTT**: Configure broker URL, credentials, and discovery prefix for native Home Assistant entity integration.
+1. **System Overview & Metrics**: Active calls, online handsets, users, voicemail storage, and lazy-loaded dashboard tabs.
+2. **User & Extension Management**: Roles (`admin` / `user`), enable/disable accounts, admin password resets, and composite `(area_code, phone_number)` editing.
+3. **Hardware Fleet Inspector**: Live monitoring of online ESP32-S3 phones (firmware version, Wi-Fi RSSI, free heap/PSRAM, PPS, break/make ratio), remote test ring, reboot, OTA dispatch, and unpairing.
+4. **Voice & Offline TTS Engine**: Switch between **Piper Neural ONNX** (lightweight default), on-demand **Kokoro-82M q8 ONNX** (live download progress bar), and **eSpeak-NG**, configure `system_timezone` (used by `411`), `weather_location` / units (used by `711`), and preview synthesized WAV voices immediately.
+5. **Networking & Unified TLS**: Switch between `proxy` (with live `trust_proxy` setting), `acme` (automated Let's Encrypt HTTP-01), and `local_ca` (download `decatone-local-ca.crt`, view SHA-256 fingerprint, customize SAN hostnames/IPs, or rotate Root CA).
+6. **Backups & Disaster Recovery**: One-click WAL `VACUUM INTO` `.tar.gz` creation, download, automated schedule/retention pruning, **in-app backup restoration**, and archive deletion.
+7. **System Updates & Custom Firmware OTA**: Container-aware channel selection (`stable` / `beta` / `alpha`), custom ESP32-S3 `.bin` upload with automatic SHA-256 caching, and fleet OTA broadcast.
+8. **Branding, SMTP & Home Assistant MQTT**: Magic-byte validated logo/favicon/navbar icons, SMTP test emails, and Home Assistant MQTT + rotary trigger codes (`900`–`909`).
