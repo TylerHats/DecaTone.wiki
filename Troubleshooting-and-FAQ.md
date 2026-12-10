@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-Common diagnostic questions, v1.3.0 migration notes, and solutions for DecaTone hardware and server setups.
+Common diagnostic questions, v1.4.0 migration notes, and solutions for DecaTone hardware and server setups.
 
 ---
 
@@ -10,7 +10,7 @@ Common diagnostic questions, v1.3.0 migration notes, and solutions for DecaTone 
 - **Fix**:
   1. Dial **`611`** on the handset or check **Phone Settings → Dial Diagnostics** for live **PPS (Pulses Per Second)** and **Full-Cycle Break Ratio** (optimal governor speed: `8.5 – 11.5 PPS`, ~60% break).
   2. Clean the dial pulse leaf contacts (`GPIO 5`) and off-normal shunt switch (`GPIO 6`) with contact cleaner, and lubricate the governor gears if PPS exceeds 12.
-  3. Confirm your chassis runs **v1.3.0** firmware, which uses `esp_timer_get_time()` + `gpio_get_level()` inside IRAM ISRs and tracks both break and inter-pulse make intervals for accurate telemetry.
+  3. Confirm your chassis runs **v1.4.0** firmware, which uses `esp_timer_get_time()` + `gpio_get_level()` inside IRAM ISRs and tracks both break and inter-pulse make intervals for accurate telemetry.
 
 ### Q: My twin-gong mechanical bell does not chime loudly or only hits one gong.
 - **Fix**:
@@ -32,8 +32,8 @@ Common diagnostic questions, v1.3.0 migration notes, and solutions for DecaTone 
 ### Q: The ESP32-S3 fails WSS TLS handshake against my `local_ca` server.
 - **Fix**:
   1. Ensure your server hostname/LAN IP is listed under **Admin Center → Networking & TLS → Local CA Host / IP SANs** and regenerate the leaf cert if you changed IPs.
-  2. Flash **v1.3.0** firmware. On initial failure with an empty NVS `local_ca_pem`, v1.3.0 automatically fetches `/api/tls/ca.crt` once and pins it into NVS—or paste `decatone-local-ca.crt` directly in the Captive Portal (`http://192.168.4.1`, password `decatone`).
-  3. Verify OTA binaries include a matching 64-char `sha256` digest; v1.3.0 rejects unsigned/unverified OTA downloads cleanly.
+  2. Flash **v1.4.0** firmware. v1.4.0 never auto-pins a CA: if the handshake fails with an empty NVS `local_ca_pem`, paste `decatone-local-ca.crt` directly in the Captive Portal (`http://192.168.4.1`, using the per-device WPA2 password printed to USB Serial).
+  3. Verify OTA binaries include a matching 64-char `sha256` digest; v1.4.0 rejects OTA downloads that lack a valid ECDSA P-256 signature (provision `ota_pub_b64` in the setup portal) or a matching SHA-256.
 
 ### Q: Reverse proxy setup shows wrong client IP or cookie doesn't stick over HTTPS.
 - **Fix**: Under **Admin Center → Networking & TLS**, change **Trust Proxy** from `false` (default security setting for direct port 4000) to `1` (or your proxy IP/CIDR) so `req.ip` and `req.secure` (`HttpOnly` / `SameSite=Lax` cookies) honor `X-Forwarded-*` headers cleanly.

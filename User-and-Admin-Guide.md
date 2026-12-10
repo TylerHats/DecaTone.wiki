@@ -1,6 +1,6 @@
 # User and Admin Operations Guide
 
-This guide covers daily operation of the DecaTone v1.3.0 web switchboard, E2EE key verification, Recovery Keys, WebPhone & hardware workflows, and administration.
+This guide covers daily operation of the DecaTone v1.4.0 web switchboard, E2EE key verification, Recovery Keys, WebPhone & hardware workflows, and administration.
 
 ---
 
@@ -11,7 +11,7 @@ This guide covers daily operation of the DecaTone v1.3.0 web switchboard, E2EE k
 - **HTTPS Non-Extractable Vault vs. HTTP LAN Warning**: When accessed over HTTPS or `localhost`, your P-256 identity keypair is persisted as non-extractable WebCrypto `CryptoKey` handles in IndexedDB (`decatone_vault_db`). On plain HTTP LAN URLs (where browsers disable `crypto.subtle`), DecaTone activates its `@noble/*` RAM-only crypto fallback and displays an informational HTTP banner reminding you to refresh/unlock or configure HTTPS via `local_ca` / reverse proxy.
 
 ### E2EE Verification Badges & Safety Words
-- Every active peer or multi-party WebPhone call displays an E2EE verification badge (`verified`, `legacy_unsigned`, or `mismatch` warning) derived from ECDSA identity signatures (`decatone-e2ee-v1`), together with **2-word ZRTP Safety Words** so callers can confirm zero-MITM key agreement aloud.
+- Every active peer or multi-party WebPhone call displays an E2EE verification badge (`verified`, `legacy_unsigned`, or `mismatch` warning) derived from ECDSA identity signatures (`decatone-e2ee-v1`), together with **2-word ZRTP Safety Words** so callers can confirm zero-MITM key agreement aloud (hardware handsets: dial `5`). Peer identity keys are pinned on first use (TOFU); if a contact's key changes, media keys are withheld until you confirm the change in the Web UI or by dialing `9` on a handset.
 
 ### Account Recovery Keys (Zero-Access Voicemail)
 - During onboarding (or under **Phone Settings → Voicemail Recovery Key**), generate and back up your **Crockford Base32 Recovery Key**.

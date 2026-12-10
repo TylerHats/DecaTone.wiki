@@ -38,7 +38,7 @@ Assign favorite contacts to single digits `1` through `9` in **Friends & Speed D
 | **`119` / `099`** | **Acoustic Echo Loopback** | Real-time `[0x00]` voice loopback to check mic sensitivity and earpiece volume. |
 | **`411`** | **Speaking Clock** | Speaks current date/time in configured `system_timezone` with classic time pips. |
 | **`567` / `300`** | **Modem Handshake Test** | Plays classic Bell 103 / V.34 modem negotiation tones. |
-| **`611`** | **Line Diagnostics** | Speaks live Wi-Fi RSSI, firmware version (`1.3.0`), bell Hz, rotary PPS & break/make ratio, free heap, and E2EE key status. |
+| **`611`** | **Line Diagnostics** | Speaks live Wi-Fi RSSI, firmware version (`1.4.0`), bell Hz, rotary PPS & break/make ratio, free heap, and E2EE key status. |
 | **`711`** | **Weather Hotline** | Reads current conditions for configured `weather_location` (or Geo-IP) via Open-Meteo. |
 | **`900`–`909`** | **Home Assistant Triggers** | Triggers configured MQTT rotary automations when HA MQTT is enabled (plays reorder tone if MQTT is off). |
 | **`911` / `112` / `999`** | **Emergency Intercept** | Plays immediate recorded warning that DecaTone cannot connect emergency calls. |
@@ -54,8 +54,10 @@ While on an active call:
 | **`0`** | **Reject Call Waiting** | Sends a secondary call waiting caller directly to voicemail. |
 | **`1`** | **Accept Waiting / Intercept VM** | Bridges directly to an incoming Call Waiting caller, or intercepts a caller currently leaving a live voicemail (`start_screening`). |
 | **`2`** | **Mute / Unmute Mic** | Toggles microphone mute state (`{ isMuted, muted }`) with confirmation chirp. |
-| **`3 + [Ext]`** | **Conference Invite** | Invites another friend into a `[0x04]` E2EE multi-party conference (up to 5 concurrent participants). |
+| **`3 + [Ext]`** | **Conference Invite** | Invites another friend into a `[0x04]` E2EE multi-party conference (up to 5 concurrent participants, including you). |
+| **`5`** | **Spoken Safety Code** | Speaks the 2-word ZRTP Safety Code for the current E2EE call so both parties can compare it aloud. |
 | **`8`** | **Park / Unpark Call** | Parks the active call with comfort chimes for the remote peer; dial `8` (or lift/flash another handset on your account) to unpark. |
+| **`9`** | **Trust Changed Key (TOFU)** | Accepts a changed peer identity key after you have verified it out-of-band; media keys are withheld until you confirm. |
 | **Hook-Flash (`80ms–500ms`)** | **Waiting / Park Toggle** | Brief cradle tap accepts a waiting call, resumes a parked call, or parks an active call. |
 
 ---
