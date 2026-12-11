@@ -25,7 +25,7 @@ Common diagnostic questions, v1.4.0 migration notes, and solutions for DecaTone 
 ### Q: Browser shows a plain HTTP fallback warning or fails to persist my identity keys across reloads.
 - **Cause**: Browsers restrict non-extractable WebCrypto IndexedDB key storage to secure contexts (`https://` or `http://localhost`). Over plain `http://192.168.x.x`, DecaTone safely runs `@noble/curves` + `@noble/ciphers` in volatile RAM so your private keys are never exposed in `localStorage`/`sessionStorage`, prompting for password re-unlock on full reloads.
 - **Fix**: Enable **HTTPS** using **Admin Center → Networking & TLS**:
-  - Put DecaTone behind your reverse proxy (`proxy` mode + set **Trust Proxy** = `1`),
+  - Put DecaTone behind your reverse proxy (`proxy` mode, trust your proxy's address and run **Test proxy setup**),
   - Enable **Automatic Let's Encrypt ACME** (`acme` mode on a public domain), or
   - Enable **Private LAN Root CA** (`local_ca` mode) and install `decatone-local-ca.crt` on your devices.
 
@@ -36,7 +36,11 @@ Common diagnostic questions, v1.4.0 migration notes, and solutions for DecaTone 
   3. Verify OTA binaries include a matching 64-char `sha256` digest; v1.4.0 rejects OTA downloads that lack a valid ECDSA P-256 signature (provision `ota_pub_b64` in the setup portal) or a matching SHA-256.
 
 ### Q: Reverse proxy setup shows wrong client IP or cookie doesn't stick over HTTPS.
-- **Fix**: Under **Admin Center → Networking & TLS**, change **Trust Proxy** from `false` (default security setting for direct port 4000) to `1` (or your proxy IP/CIDR) so `req.ip` and `req.secure` (`HttpOnly` / `SameSite=Lax` cookies) honor `X-Forwarded-*` headers cleanly.
+- **Fix**: Open **Admin Center → Settings → Networking, TLS Termination & Reverse Proxy** *through your proxy's address*, set **Behind a reverse proxy** to **Yes**, and press **Test proxy setup**. Use the one-click **Trust detected proxy** / **Use only &lt;proxy IP&gt;** buttons so only your proxy is trusted; `req.ip`, rate limits and `req.secure` (`HttpOnly` / `SameSite=Lax` cookies) then honor `X-Forwarded-*` headers. Hop counts such as `1` can no longer be saved in the UI. See the [Reverse Proxy guide](https://github.com/TylerHats/DecaTone/blob/main/docs/reverse-proxy.md).
+
+### Q: Everyone behind my proxy gets "Too many requests" (HTTP 429).
+- **Cause**: Since v1.4.2 every API route is rate limited. If the proxy isn't trusted, all clients appear to come from the proxy's address and share one per-IP budget.
+- **Fix**: Trust the proxy as described above and confirm the **Client address** check in **Test proxy setup** shows your real IP.
 
 ---
 

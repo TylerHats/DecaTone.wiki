@@ -7,8 +7,9 @@ DecaTone runs as a self-hosted multi-arch **Docker** service (`node:22-trixie-sl
 ## 1. Quick Start via Docker Compose (Recommended)
 
 DecaTone publishes **multi-architecture Docker images** (`linux/amd64` and `linux/arm64`) to Docker Hub:
-- **`tylerhats/decatone:1.4.0`** (Versioned Release)
+- **`tylerhats/decatone:1.4.2`** (Versioned Release; `:1.4` and `:1` track the latest patch / minor)
 - **`tylerhats/decatone:latest`** (Stable Tracking)
+- The same tags are mirrored to **`ghcr.io/tylerhats/decatone`**. Pre-releases only get their exact version tag.
 
 ```yaml
 services:
@@ -24,8 +25,8 @@ services:
       - PORT=4000
       - NODE_ENV=production
       - JWT_SECRET=${JWT_SECRET:-}
-      # Set TRUST_PROXY=1 (or trusted proxy IP/CIDR) when behind Nginx/Traefik/Caddy,
-      # or configure Trust Proxy dynamically inside Admin Center -> Networking & TLS.
+      # Behind Nginx/Traefik/Caddy: trusted proxy IPs/CIDRs (e.g. 172.18.0.0/16 or "loopback, uniquelocal").
+      # Overrides the setup wizard / Admin -> Networking & TLS value. See docs/reverse-proxy.md.
       - TRUST_PROXY=${TRUST_PROXY:-}
       # Optional overrides: proxy | acme | local_ca
       - TLS_MODE=${TLS_MODE:-}
@@ -64,7 +65,8 @@ Configure TLS in **Admin Center → Networking & TLS** (or override via `TLS_MOD
 
 1. **Reverse Proxy Mode (`proxy`, default)**:
    - DecaTone serves clean HTTP behind Nginx Proxy Manager, Caddy, or Traefik.
-   - **Dynamic `trust_proxy` Setting**: Defaults to `false` to prevent `X-Forwarded-For` / `X-Forwarded-Proto` spoofing on direct port-4000 setups. Enable (`true`, hop count `1`, or specific proxy CIDR/IP) inside the Web UI when running behind a reverse proxy—Express reloads immediately with no restart required.
+   - **Dynamic `trust_proxy` Setting**: Defaults to `false` to prevent `X-Forwarded-For` / `X-Forwarded-Proto` spoofing on direct port-4000 setups. The setup wizard asks whether DecaTone is behind a proxy; **Yes** pre-fills `loopback, uniquelocal`, and **Test proxy setup** offers one-click buttons to narrow it to your proxy's exact address or Docker network. The same controls live in **Admin Center → Settings → Networking, TLS Termination & Reverse Proxy**, and changes apply immediately with no restart. Trusted proxies are IPs, CIDR ranges or the presets `loopback`, `uniquelocal` and `linklocal`; hop counts can no longer be saved in the UI (saved hop counts from older versions are migrated to `loopback, uniquelocal` automatically).
+   - Full guide with Nginx, Caddy and Traefik examples: **[Reverse Proxy Setup](https://github.com/TylerHats/DecaTone/blob/main/docs/reverse-proxy.md)**.
 2. **Automatic Let's Encrypt (`acme` mode)**:
    - Ideal for bare-metal or port-forwarded Docker deployments (expose port `80` in `docker-compose.yml` or run behind an HTTP-01 pass-through).
    - Automatically registers an ACME account, solves HTTP-01 challenges (`/.well-known/acme-challenge/*`), stores certs under `/app/backend/data/tls/acme/`, renews automatically before expiry, and hot-reloads the live HTTPS listener.
@@ -88,7 +90,7 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
+        proxy_set_header Host $http_host;   # keeps a non-443 port ($host drops it)
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -103,6 +105,8 @@ phone.example.com {
     reverse_proxy localhost:4000
 }
 ```
+
+Then trust the proxy (for example `TRUST_PROXY=loopback` when it runs on the same host) and run **Test proxy setup** through the proxy's address.
 
 ---
 
@@ -123,6 +127,7 @@ When running in Docker:
   ```bash
   docker pull tylerhats/decatone:latest && docker compose up -d
   ```
+- The server handles `SIGTERM`, so `docker stop` / `docker compose down` close WebSockets and checkpoint the database cleanly in under a second.
 
 ---
 
@@ -132,7 +137,7 @@ DecaTone provides atomic SQLite WAL backups (`VACUUM INTO`) archived as `.tar.gz
 1. `decatone.db` — Clean SQLite snapshot (all accounts, composite `(area_code, phone_number)` routing, phones, call logs, friends, settings).
 2. `branding/` — Uploaded logo, favicon, and navbar icon assets.
 3. `uploads/` — Encrypted voicemails (`*.enc`) and custom greetings.
-4. `backup_metadata.json` — Timestamp, DecaTone version (`1.4.0`), and migration level.
+4. `backup_metadata.json` — Timestamp, DecaTone version (for example `1.4.2`), and migration level.
 
 In **Admin Center → Backups & Restore**:
 - Configure automated backup intervals (hourly, daily, weekly) and retention count pruning (`backup_retention_count`).
@@ -169,8 +174,8 @@ All variables are **optional**. Set them in a `.env` file next to `docker-compos
 | `PUBLIC_BASE_URL` | derived | Absolute public URL (`http://` or `https://`, e.g. `https://phone.example.com`) used when DecaTone builds links in emails (welcome, password reset, voicemail notification, test email). Overrides the `public_base_url` system setting. When unset, DecaTone falls back to the saved setting, the ACME domain, then a validated `Host` header (see `ALLOWED_HOSTS`), and finally `http://localhost:PORT`. **Set this when running behind a reverse proxy.** |
 | `ALLOWED_HOSTS` | _(empty)_ | Comma-separated extra hostnames/IPs (ports ignored) that are trusted in the `Host` header when building public URLs. Always trusted: `localhost`, `127.0.0.1`, `::1`, the machine hostname (and `<hostname>.local`), the host's non-internal interface IPs, the ACME domain and Local CA hosts. Untrusted `Host` headers are ignored and logged. |
 | `CORS_ORIGIN` | _(empty = same-origin only)_ | Comma-separated allowed browser/WebSocket origins, e.g. `https://phone.example.com`. A literal `*` is ignored (cookie auth requires explicit origins). Hostnames listed here are also added to the trusted-host list. |
-| `TRUST_PROXY` | _(empty)_ | Express `trust proxy` setting: `1`, a hop count, `true`/`false`, or trusted proxy IPs/CIDRs. Set when behind Nginx/Traefik/Caddy. Overrides the value saved in Admin Center. |
-| `COOKIE_SECURE` | auto | `true` / `false` forces the `Secure` flag on the session cookie. Auto-detected from the request when unset (needs `TRUST_PROXY` when TLS terminates at a proxy). |
+| `TRUST_PROXY` | _(empty)_ | Trusted reverse proxies: IPs/CIDRs and the presets `loopback`, `uniquelocal`, `linklocal` (e.g. `172.18.0.0/16` or `loopback, uniquelocal`), `false`, or a hop count `1`-`10` (legacy; logs a warning at startup). Overrides the value saved in the setup wizard / Admin Center; an invalid value is logged and treated as `false`. See the [Reverse Proxy guide](https://github.com/TylerHats/DecaTone/blob/main/docs/reverse-proxy.md). |
+| `COOKIE_SECURE` | auto | `true` / `false` forces the `Secure` flag on the session cookie. Auto-detected from the request when unset (needs the proxy to be trusted when TLS terminates at a proxy). |
 | `TLS_MODE` | _(empty)_ | `proxy`, `acme` or `local_ca`. When set, it locks the mode (the Admin Center selector is read-only). When unset the saved setting is used (default `proxy`). |
 | `ACME_HTTP_PORT` | `80` (`8080` in the Docker image) | Port for the built-in ACME HTTP-01 challenge listener. In Docker publish it with `-p 80:8080`. |
 | `SSL_CERT` / `SSL_KEY` | _(empty)_ | Paths to a PEM certificate and private key (both required and readable) for native HTTPS termination. When both exist they take precedence over ACME / Local CA credentials. |
@@ -186,5 +191,6 @@ JWT_SECRET=<64+ random hex characters>
 PUBLIC_BASE_URL=https://phone.example.com
 ALLOWED_HOSTS=phone.example.com
 CORS_ORIGIN=https://phone.example.com
-TRUST_PROXY=1
+# Address(es) of your reverse proxy; run "Test proxy setup" in Admin Center to confirm
+TRUST_PROXY=172.18.0.0/16
 ```

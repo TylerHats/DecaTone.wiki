@@ -1,6 +1,6 @@
 # User and Admin Operations Guide
 
-This guide covers daily operation of the DecaTone v1.4.0 web switchboard, E2EE key verification, Recovery Keys, WebPhone & hardware workflows, and administration.
+This guide covers daily operation of the DecaTone v1.4.2 web switchboard, E2EE key verification, Recovery Keys, WebPhone & hardware workflows, and administration.
 
 ---
 
@@ -33,7 +33,7 @@ Open **Admin Center** for complete switchboard management:
 2. **User & Extension Management**: Roles (`admin` / `user`), enable/disable accounts, admin password resets, and composite `(area_code, phone_number)` editing.
 3. **Hardware Fleet Inspector**: Live monitoring of online ESP32-S3 phones (firmware version, Wi-Fi RSSI, free heap/PSRAM, PPS, break/make ratio), remote test ring, reboot, OTA dispatch, and unpairing.
 4. **Voice & Offline TTS Engine**: Switch between **Piper Neural ONNX** (lightweight default), on-demand **Kokoro-82M q8 ONNX** (live download progress bar), and **eSpeak-NG**, configure `system_timezone` (used by `411`), `weather_location` / units (used by `711`), and preview synthesized WAV voices immediately.
-5. **Networking & Unified TLS**: Switch between `proxy` (with live `trust_proxy` setting), `acme` (automated Let's Encrypt HTTP-01), and `local_ca` (download `decatone-local-ca.crt`, view SHA-256 fingerprint, customize SAN hostnames/IPs, or rotate Root CA).
+5. **Networking & Unified TLS**: Switch between `proxy` (with live trusted-proxy setting and **Test proxy setup** check), `acme` (automated Let's Encrypt HTTP-01), and `local_ca` (download `decatone-local-ca.crt`, view SHA-256 fingerprint, customize SAN hostnames/IPs, or rotate Root CA).
 6. **Backups & Disaster Recovery**: One-click WAL `VACUUM INTO` `.tar.gz` creation, download, automated schedule/retention pruning, **in-app backup restoration**, and archive deletion.
 7. **System Updates & Custom Firmware OTA**: Container-aware channel selection (`stable` / `beta` / `alpha`), custom ESP32-S3 `.bin` upload with automatic SHA-256 caching, and fleet OTA broadcast.
 8. **Branding, SMTP & Home Assistant MQTT**: Magic-byte validated logo/favicon/navbar icons, SMTP test emails, and Home Assistant MQTT + rotary trigger codes (`900`–`909`).
